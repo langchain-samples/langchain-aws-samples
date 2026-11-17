@@ -1,0 +1,8 @@
+{
+  "name": "agentcore-payments-checkout",
+  "private": true,
+  "description": "Browser dependency for the checkout page",
+  "dependencies": {
+    "@aws/agentcore-payments-buyer-approval": "file:vendor/aws-agentcore-payments-buyer-approval-0.1.0.tgz"
+  }
+}

@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+node_modules/
+# Private beta package: don't commit until the SDK is public
+vendor/
+# Points at the local vendor/ package until then
+package-lock.json
