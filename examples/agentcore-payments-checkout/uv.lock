@@ -456,7 +456,7 @@ wheels = [
 [[package]]
 name = "langchain-aws"
 version = "1.10.0"
-source = { git = "https://github.com/langchain-ai/langchain-aws.git?subdirectory=libs%2Faws&branch=srimanth%2Fagentcore-payments-checkout#d5ea2fb3c96ff06ce5f29f28f64cdde3db1c264d" }
+source = { git = "https://github.com/langchain-ai/langchain-aws.git?subdirectory=libs%2Faws&branch=srimanth%2Fagentcore-payments-checkout#cae7e4b4b5c2299a69e3b6c29aea3c717c20fe35" }
 dependencies = [
     { name = "boto3" },
     { name = "langchain-core" },
