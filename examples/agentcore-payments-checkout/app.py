@@ -189,7 +189,9 @@ def create_app(settings: Settings, model: Any) -> Starlette:
         try:
             result = await run_in_threadpool(
                 agent.invoke,
-                Command(resume={"status": status}),
+                Command(
+                    resume={"status": status, "payment_intent_id": payment_intent_id}
+                ),
                 thread_config(thread_id),
             )
         except Exception:
