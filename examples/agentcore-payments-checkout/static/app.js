@@ -106,7 +106,7 @@ async function startPayment(signal) {
   if (!partnerIntentData.publishableKey) {
     // AgentCore returns the publishable key only if the Stripe credential provider has one.
     showCheckoutError(
-      "AgentCore returned no Stripe publishable key. Re-run setup_stripe_connector.py with --publishable-key, then cancel and try again."
+      "AgentCore returned no Stripe publishable key. Re-run setup_stripe_connector.py, then cancel and try again."
     );
     return;
   }
@@ -119,7 +119,9 @@ async function startPayment(signal) {
 }
 
 async function pay() {
+  // Cancel stays off while Stripe confirms, so a paid checkout is never resumed as cancelled.
   $("pay-btn").disabled = true;
+  $("cancel-btn").disabled = true;
   $("checkout-error").hidden = true;
   let error;
   try {
@@ -130,6 +132,7 @@ async function pay() {
   if (error) {
     showCheckoutError(error.message);
     $("pay-btn").disabled = false;
+    $("cancel-btn").disabled = false;
     return;
   }
   await finishCheckout("completed");

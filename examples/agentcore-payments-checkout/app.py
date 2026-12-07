@@ -109,6 +109,8 @@ def create_app(settings: Settings, model: Any) -> Starlette:
                 "connect-src 'self' https://api.stripe.com https://*.stripe.com",
                 "img-src 'self' data: https://*.stripe.com",
                 "style-src 'self' 'unsafe-inline'",
+                "frame-ancestors 'none'",
+                "base-uri 'none'",
             ]
         )
         return response

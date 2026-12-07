@@ -78,7 +78,8 @@ Secrets Manager secret, and AgentCore Payments resources. The Bedrock model name
 [Access Amazon Bedrock foundation models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
 
 Use one Region for every step. The example uses `AWS_REGION` from `.env` (`us-east-1` by
-default), so create the secret in step 3 in that Region too.
+default). The secret commands below pass `--region us-east-1`; change it if you use another
+Region.
 
 ## 2. Install
 
@@ -119,7 +120,7 @@ Store it in AWS Secrets Manager. This command asks for the key without showing i
 stays out of your shell history:
 
 ~~~bash
-printf 'Stripe restricted key: '; read -rs RK; echo; printf '{"restrictedKey":"%s"}' "$RK" | aws secretsmanager create-secret --name agentcore-checkout-example/stripe --secret-string file:///dev/stdin --query ARN --output text; unset RK
+printf 'Stripe restricted key: '; read -rs RK; echo; printf '{"restrictedKey":"%s"}' "$RK" | aws secretsmanager create-secret --region us-east-1 --name agentcore-checkout-example/stripe --secret-string file:///dev/stdin --query ARN --output text; unset RK
 ~~~
 
 The command prints the secret's ARN. You need it in the next step. Never put the key itself
@@ -219,7 +220,7 @@ uv run python setup_stripe_connector.py --delete
 This deletes the connector, payment manager, credential provider, and IAM role, and clears
 the generated IDs in `.env`. Then:
 
-1. Delete the secret: `aws secretsmanager delete-secret --secret-id agentcore-checkout-example/stripe --force-delete-without-recovery`
+1. Delete the secret: `aws secretsmanager delete-secret --region us-east-1 --secret-id agentcore-checkout-example/stripe --force-delete-without-recovery`
 2. In Stripe, open **Developers → API keys** and delete the restricted key.
 
 ## Troubleshooting
@@ -229,7 +230,7 @@ the generated IDs in `.env`. Then:
   enforces tags, pass `--tag`.
 - **The approval widget doesn't load:** open the page at `http://localhost:8000` (or your
   `PORT`), not `127.0.0.1` or another host name.
-- **"AgentCore returned no Stripe publishable key":** re-run step 4 with `--publishable-key`.
+- **"AgentCore returned no Stripe publishable key":** re-run step 4.
 - **The page says the checkout can't continue, or that AgentCore has no record of your
   approval:** the approval expired (it lasts 15 minutes) or wasn't recorded. Cancel the
   checkout and start a new one.
