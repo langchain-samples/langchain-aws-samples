@@ -261,7 +261,8 @@ the generated IDs in `.env`. Then:
 - Give the agent and the backend separate IAM roles: pass `boto3_session=` to
   `AgentCorePaymentsCheckoutMiddleware` and `AgentCorePaymentsCheckoutBackend` in `agent.py`.
   The agent's role only needs to create, read, and cancel payment intents and create approval
-  links.
+  links. The backend's role needs to read, initiate, authorize, and capture payment intents: it
+  reads a payment intent before it starts or captures the payment.
 - Capture from your real fulfillment system, only for orders that have shipped.
 - Serve the page from your real HTTPS origin and keep the Content-Security-Policy in `app.py`.
 - Find paid orders whose agent was never resumed. AgentCore records a Stripe payment only when
