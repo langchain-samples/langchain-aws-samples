@@ -7,6 +7,7 @@ model, and checks the properties the example depends on:
 - the model can send only SKUs and quantities, and the store sets the amount
 - checkout pauses the agent, and the pause carries no credentials
 - the approval URL and the provider's payment data reach the browser but never the agent
+- the backend starts a payment only after AgentCore records the buyer's approval
 - the backend authorizes a paid checkout once; the agent only reads the result
 - any other result cancels the payment
 - resuming cannot create or authorize a second payment
@@ -116,6 +117,13 @@ def fake_agentcore_client() -> MagicMock:
     return client
 
 
+def buyer_approves(client: MagicMock) -> None:
+    """Stand in for the buyer approving the order in the AgentCore widget."""
+    client.get_payment_intent.return_value = {
+        "paymentIntent": intent("CREATED", "BUYER_APPROVAL_CONFIRMED")
+    }
+
+
 def checkout_call(items: list[dict]) -> AIMessage:
     return AIMessage(
         content="",
@@ -202,6 +210,14 @@ def verify_completed_checkout() -> None:
         ]
         == APPROVAL_URL
     )
+    refused = post(
+        http, "/api/checkout/initiate", {"thread_id": thread_id}, expected=400
+    )
+    assert "approval" in refused["error"], refused
+    client.initiate_payment_intent.assert_not_called()
+    print("ok  the payment can't start before the buyer approves")
+
+    buyer_approves(client)
     data = post(http, "/api/checkout/initiate", {"thread_id": thread_id})[
         "partnerIntentData"
     ]
@@ -237,11 +253,12 @@ def verify_completed_checkout() -> None:
 
 
 def verify_agent_never_sees_credentials() -> None:
-    http, _, app = new_app(
+    http, client, app = new_app(
         [checkout_call([{"sku": "HOODIE", "quantity": 1}]), AIMessage(content="Done.")]
     )
     thread_id = post(http, "/api/chat", {"message": "a hoodie"})["thread_id"]
     post(http, "/api/checkout/approval-url", {"thread_id": thread_id})
+    buyer_approves(client)
     post(http, "/api/checkout/initiate", {"thread_id": thread_id})
     post(
         http, "/api/checkout/complete", {"thread_id": thread_id, "status": "completed"}

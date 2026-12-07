@@ -6,13 +6,13 @@ import os
 from dataclasses import dataclass
 from typing import Any
 
-from bedrock_agentcore.payments.integrations.langgraph import (
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langchain_aws.middleware import (
     AgentCorePaymentsCheckoutBackend,
     AgentCorePaymentsCheckoutConfig,
     AgentCorePaymentsCheckoutMiddleware,
 )
-from langchain.agents import create_agent
-from langchain.tools import tool
 
 from store import list_catalog, price_cart
 

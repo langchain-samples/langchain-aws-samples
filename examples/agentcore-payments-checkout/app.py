@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from bedrock_agentcore.payments import PaymentError
-from bedrock_agentcore.payments.integrations.langgraph import CHECKOUT_INTERRUPT_TYPE
+from langchain_aws.middleware import CHECKOUT_INTERRUPT_TYPE
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from starlette.applications import Starlette
@@ -41,7 +41,7 @@ from store import list_catalog
 
 APP_DIR = Path(__file__).resolve().parent
 WIDGET_DIR = (
-    APP_DIR / "node_modules" / "@aws" / "agentcore-payments-buyer-approval" / "dist"
+    APP_DIR / "node_modules" / "@aws" / "buyer-approval-sdk-agentcore-payments" / "dist"
 )
 log = logging.getLogger("checkout-example")
 
@@ -59,7 +59,12 @@ def create_app(settings: Settings, model: Any) -> Starlette:
     def payment_error(step: str, exc: PaymentError) -> JSONResponse:
         """Log the service's error, and return a message for the page."""
         log.warning("%s failed (%s): %s", step, exc.code, exc)
-        if exc.code == "ConflictException":
+        if exc.code == "BuyerApprovalNotConfirmed":
+            message = (
+                "AgentCore has no record of your approval, so the payment wasn't "
+                "started. Cancel this checkout and start a new one."
+            )
+        elif exc.code == "ConflictException":
             message = (
                 "This checkout can't continue. The approval may have expired: "
                 "cancel this checkout and start a new one."

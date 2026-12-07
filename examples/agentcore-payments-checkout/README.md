@@ -7,7 +7,8 @@ and the agent confirms the payment.
 The [agentcore-payments](../agentcore-payments) example shows an agent that **pays** for a
 paid API. This example is the other side: an agent that **sells**.
 
-The agent uses `AgentCorePaymentsCheckoutMiddleware` from the `bedrock-agentcore` package.
+The agent uses `AgentCorePaymentsCheckoutMiddleware` from the `langchain-aws` package, which
+you install with its `payments` extra.
 Amazon Bedrock AgentCore Payments talks to Stripe; your backend never sees card numbers or
 calls Stripe.
 
@@ -43,7 +44,7 @@ instead of trusting the page.
 
 The agent can only create, read, and cancel payments. Starting, authorizing, and capturing a
 payment happen in the backend (`app.py` and `capture_payment.py`), as AgentCore Payments
-requires.
+requires. The backend starts a payment only after AgentCore records the buyer's approval.
 
 ## Files
 
@@ -146,15 +147,13 @@ re-run. If your organization requires tags on new resources, add `--tag key=valu
 
 ## 5. Prepare the checkout page
 
-> **Before the buyer approval SDK is on npm:** copy `aws-agentcore-payments-buyer-approval-0.1.0.tgz`
-> from the AgentCore Payments beta download into a `vendor/` folder here. `vendor/` is
-> git-ignored.
-
 ~~~bash
 npm install
 ~~~
 
-`npm install` adds the buyer approval browser SDK that `app.py` serves to the page.
+`npm install` adds the AgentCore buyer approval browser SDK,
+[`@aws/buyer-approval-sdk-agentcore-payments`](https://www.npmjs.com/package/@aws/buyer-approval-sdk-agentcore-payments),
+which `app.py` serves to the page.
 
 The example serves the page on `http://localhost:8000`; set `PORT` in `.env` to change the
 port. Browsers treat `localhost` as secure, and AgentCore accepts it as the checkout page's
@@ -242,6 +241,9 @@ the generated IDs in `.env`. Then:
 - **"AgentCore returned no Stripe publishable key":** re-run step 4 with `--publishable-key`.
 - **The page says the checkout can't continue:** the buyer's approval may have expired; an
   approval lasts 15 minutes. Cancel the checkout and start a new one.
+- **The page says AgentCore has no record of your approval:** the backend checks the approval
+  before it starts the payment, and AgentCore didn't show it as confirmed. Cancel the checkout
+  and start a new one.
 - **The agent says checkout could not be started:** check the terminal running `app.py` for
   the reason. A common one: each line item's `amount` must be the price of one unit, and the
   total must equal the sum of amount × quantity.
