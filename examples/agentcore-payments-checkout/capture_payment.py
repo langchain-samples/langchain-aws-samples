@@ -3,9 +3,8 @@
     uv run python capture_payment.py <payment_intent_id>
 
 This stands in for your fulfillment system. It runs in your backend, not in the
-agent: AgentCore Payments lets only the backend capture. It captures the authorized
-amount. Retrying while a capture is pending reuses its idempotency token, so it
-doesn't capture twice.
+agent: AgentCore Payments lets only the backend capture. Retrying while a capture is
+pending reuses its idempotency token, so it doesn't capture twice.
 """
 
 from __future__ import annotations

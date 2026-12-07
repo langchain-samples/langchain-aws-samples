@@ -131,9 +131,8 @@ def build_agent(
     """Create the agent. A checkpointer is required because checkout pauses the run."""
     return create_agent(
         model=model,
-        tools=[
-            list_products
-        ],  # the middleware adds create_checkout and get_payment_intent
+        # The middleware adds create_checkout and get_payment_intent.
+        tools=[list_products],
         middleware=[checkout],
         checkpointer=checkpointer,
         system_prompt=SYSTEM_PROMPT.format(merchant_name=merchant_name),

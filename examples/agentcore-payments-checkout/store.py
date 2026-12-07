@@ -43,8 +43,6 @@ def price_cart(items: list[Any]) -> dict[str, Any]:
     `items` are the SKUs and quantities the model asked for. Raising rejects the cart,
     and the error message goes back to the model so it can correct itself.
 
-    The middleware calls this once per checkout.
-
     Each line's `amount` is the price of ONE unit. AgentCore rejects the checkout unless
     `totalAmount` equals the sum of amount x quantity over the lines (plus shipping and
     tax, minus discount, if you send an `amountBreakdown`).

@@ -34,17 +34,15 @@ Three things keep this safe, and `verify.py` checks each of them offline:
 
 - **The model never sets a price.** It sends SKUs and quantities; `price_cart` in `store.py`
   sets every amount.
-- **The agent never sees payment credentials.** The approval link and Stripe's client secret
+- **The agent never sees payment credentials.** The approval URL and Stripe's client secret
   go from the backend straight to your browser.
 - **A payment can't be made twice.** When the agent resumes after the pause, the payment that
   was already created is reused, never created again.
 
-The agent also never reports a paid order as unpaid: it reads the payment from AgentCore
-instead of trusting the page.
-
-The agent can only create, read, and cancel payments. Starting, authorizing, and capturing a
-payment happen in the backend (`app.py` and `capture_payment.py`), as AgentCore Payments
-requires. The backend starts a payment only after AgentCore records the buyer's approval.
+The agent reports each payment as AgentCore recorded it, not as the page reported it. Its
+tools can only create, read, and cancel payments. The backend (`app.py`, `capture_payment.py`)
+starts a payment only after AgentCore records the buyer's approval, then authorizes and
+captures it.
 
 ## Files
 
@@ -79,6 +77,9 @@ Secrets Manager secret, and AgentCore Payments resources. The Bedrock model name
 `MODEL_ID` must be available in your Region. See
 [Access Amazon Bedrock foundation models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
 
+Use one Region for every step. The example uses `AWS_REGION` from `.env` (`us-east-1` by
+default), so create the secret in step 3 in that Region too.
+
 ## 2. Install
 
 You need Python 3.11 or newer, [`uv`](https://docs.astral.sh/uv/getting-started/installation/),
@@ -87,11 +88,6 @@ and Node.js 18 or newer. From the repository root:
 ~~~bash
 cd examples/agentcore-payments-checkout
 cp .env.example .env
-~~~
-
-Then install the Python packages:
-
-~~~bash
 uv sync --python 3.12
 ~~~
 
@@ -141,7 +137,7 @@ uv run python setup_stripe_connector.py --secret-arn <the ARN from step 3> --pub
 ~~~
 
 The script creates an IAM role, a Stripe credential provider, a payment manager, and a Stripe
-payment connector, then writes the payment manager and connector IDs to `.env`. It is safe to
+payment connector, then writes `AWS_REGION` and the generated IDs to `.env`. It is safe to
 re-run. If your organization requires tags on new resources, add `--tag key=value`
 (repeatable).
 
@@ -172,9 +168,6 @@ LANGSMITH_API_KEY=<your-aws-region-langsmith-api-key>
 LANGSMITH_PROJECT=agentcore-payments-checkout
 ~~~
 
-Traces contain your chat messages and tool results. They don't contain the approval link or
-Stripe's client secret, because those never pass through the agent.
-
 ## 7. Run the agent
 
 ~~~bash
@@ -196,20 +189,18 @@ handles them.
 
 ### Authorize now, capture later
 
-Stripe allows this only on accounts with [multicapture](https://docs.stripe.com/payments/multicapture)
-enabled, which you request from Stripe. On other accounts, including most test accounts, the
-Stripe form rejects the payment with "This account is not eligible for the requested card
+Set `CAPTURE_STRATEGY=FUTURE` in `.env` and restart. Checkout then places a hold instead of
+charging. This needs [multicapture](https://docs.stripe.com/payments/multicapture) on your
+Stripe account, which you request from Stripe. Without it, including on most test accounts,
+the Stripe form rejects the payment with "This account is not eligible for the requested card
 features" and nothing is charged.
 
-Set `CAPTURE_STRATEGY=FUTURE` in `.env` and restart. Checkout now places a hold instead of
-charging. To capture the payment, for example when the order ships, run this with the
-payment intent ID from the `Checkout paused for payment intent` line in the terminal:
+To capture, for example when the order ships, run this with the payment intent ID from the
+`Checkout paused for payment intent` line in the terminal:
 
 ~~~bash
 uv run python capture_payment.py <payment_intent_id>
 ~~~
-
-It captures the authorized amount.
 
 ## Offline check
 
@@ -239,11 +230,9 @@ the generated IDs in `.env`. Then:
 - **The approval widget doesn't load:** open the page at `http://localhost:8000` (or your
   `PORT`), not `127.0.0.1` or another host name.
 - **"AgentCore returned no Stripe publishable key":** re-run step 4 with `--publishable-key`.
-- **The page says the checkout can't continue:** the buyer's approval may have expired; an
-  approval lasts 15 minutes. Cancel the checkout and start a new one.
-- **The page says AgentCore has no record of your approval:** the backend checks the approval
-  before it starts the payment, and AgentCore didn't show it as confirmed. Cancel the checkout
-  and start a new one.
+- **The page says the checkout can't continue, or that AgentCore has no record of your
+  approval:** the approval expired (it lasts 15 minutes) or wasn't recorded. Cancel the
+  checkout and start a new one.
 - **The agent says checkout could not be started:** check the terminal running `app.py` for
   the reason. A common one: each line item's `amount` must be the price of one unit, and the
   total must equal the sum of amount × quantity.
@@ -258,16 +247,12 @@ the generated IDs in `.env`. Then:
 - Create the middleware, backend, and agent per signed-in buyer, with that buyer's ID as
   `user_id`, instead of one shared `BUYER_ID`.
 - Keep `price_cart` as the only source of amounts.
-- Give the agent and the backend separate IAM roles: pass `boto3_session=` to
-  `AgentCorePaymentsCheckoutMiddleware` and `AgentCorePaymentsCheckoutBackend` in `agent.py`.
-  The agent's role only needs to create, read, and cancel payment intents and create approval
-  links. The backend's role needs to read, initiate, authorize, and capture payment intents: it
-  reads a payment intent before it starts or captures the payment.
+- Give the agent and the backend separate IAM roles with `boto3_session=` in `agent.py`. The
+  agent's role creates, reads, and cancels payment intents and creates approval URLs. The
+  backend's role reads, initiates, authorizes, and captures them.
 - Capture from your real fulfillment system, only for orders that have shipped.
 - Serve the page from your real HTTPS origin and keep the Content-Security-Policy in `app.py`.
-- Find paid orders whose agent was never resumed. AgentCore records a Stripe payment only when
-  the payment intent is authorized, so such an order can stay `INITIATED`. Soon after the buyer
-  pays, call `AgentCorePaymentsCheckoutBackend.authorize_payment_intent` on it (for Stripe that
-  verifies the payment without charging again). If it raises `PaymentError`, check the payment
-  in Stripe.
-- Never log the approval link or the payment provider's data.
+- Reconcile paid orders whose agent never resumed. They stay `INITIATED` until you call
+  `AgentCorePaymentsCheckoutBackend.authorize_payment_intent`, which doesn't charge again. If
+  it raises `PaymentError`, check the payment in Stripe.
+- Never log the approval URL or the payment provider's data.
