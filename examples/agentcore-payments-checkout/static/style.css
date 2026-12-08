@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light dark;
+  --border: #8884;
+  --muted: #888;
+  --accent: #006ddd;
+  --bubble: #8882;
+}
+* { box-sizing: border-box; }
+body { font: 15px/1.5 system-ui, sans-serif; margin: 0; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+h3 { font-size: 15px; margin: 16px 0 8px; }
+.muted { color: var(--muted); margin: 4px 0; }
+.error { color: #c0392b; }
+section { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 16px 0; }
+#messages { display: flex; flex-direction: column; gap: 8px; min-height: 220px; max-height: 420px; overflow-y: auto; padding-bottom: 12px; }
+.message { padding: 8px 12px; border-radius: 12px; max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message.agent { background: var(--bubble); align-self: flex-start; }
+.message.buyer { background: var(--accent); color: #fff; align-self: flex-end; }
+.message.system { color: var(--muted); font-size: 13px; align-self: center; text-align: center; }
+#chat-form { display: flex; gap: 8px; }
+#chat-input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font: inherit; }
+button { padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); font: inherit; cursor: pointer; }
+button[type="submit"], #pay-btn { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.secondary { background: transparent; margin-top: 12px; }
+#agentcore-approval { min-height: 140px; }
+#pay-btn { margin-top: 12px; }
+code { background: var(--bubble); padding: 1px 5px; border-radius: 4px; }

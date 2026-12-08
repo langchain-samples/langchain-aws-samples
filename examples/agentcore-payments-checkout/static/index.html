@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopping Agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://js.stripe.com/v3/"></script>
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="merchant">Shopping agent</h1>
+      <p class="muted">A LangChain agent that takes card payments through AgentCore Payments. Stripe test mode: no real money moves.</p>
+    </header>
+
+    <section aria-label="Chat">
+      <div id="messages" aria-live="polite"></div>
+      <form id="chat-form">
+        <input id="chat-input" autocomplete="off" placeholder="Ask about products, or say what you'd like to buy" required>
+        <button id="send-btn" type="submit">Send</button>
+      </form>
+    </section>
+
+    <section id="checkout" hidden aria-label="Checkout">
+      <h2>Checkout</h2>
+      <p id="order-summary" class="muted"></p>
+
+      <div id="approval-step">
+        <h3>1. Approve the order</h3>
+        <div id="agentcore-approval"></div>
+      </div>
+
+      <div id="payment-step" hidden>
+        <h3>2. Pay</h3>
+        <p class="muted">Test card: <code>4242 4242 4242 4242</code>, any future date, any CVC.</p>
+        <div id="payment-element"></div>
+        <button id="pay-btn" type="button">Pay</button>
+      </div>
+
+      <p id="checkout-error" class="error" hidden></p>
+      <button id="retry-btn" type="button" hidden>Try again</button>
+      <button id="cancel-btn" type="button" class="secondary">Cancel checkout</button>
+    </section>
+  </main>
+</body>
+</html>

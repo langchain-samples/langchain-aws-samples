@@ -5,6 +5,9 @@ AgentCore Payments handles the payment and enforces a spending limit. LangSmith
 traces the workflow, stores three policy cases as a dataset, scores the results,
 and compares two prompt variants.
 
+This example shows an agent that pays. For an agent that takes card payments from
+a buyer, see [agentcore-payments-checkout](../agentcore-payments-checkout).
+
 All example code and Coinbase quick-start instructions are in this folder:
 
 1. `setup_agentcore_payments.ipynb` creates the AWS resources and Coinbase
