@@ -31,7 +31,7 @@ requires-dist = [
     { name = "bedrock-agentcore", specifier = ">=1.30.0,<2.0.0" },
     { name = "boto3", extras = ["crt"], specifier = ">=1.44.15,<2.0.0" },
     { name = "langchain", specifier = ">=1.3.2,<2.0.0" },
-    { name = "langchain-aws", extras = ["payments"], git = "https://github.com/langchain-ai/langchain-aws.git?subdirectory=libs%2Faws&branch=srimanth%2Fagentcore-payments-checkout" },
+    { name = "langchain-aws", extras = ["payments"], specifier = ">=1.10.2,<2.0.0" },
     { name = "langchain-core", specifier = ">=1.0.0,<2.0.0" },
     { name = "langgraph", specifier = ">=1.2.2,<2.0.0" },
     { name = "python-dotenv", specifier = ">=1.0.0,<2.0.0" },
@@ -455,14 +455,18 @@ wheels = [
 
 [[package]]
 name = "langchain-aws"
-version = "1.10.0"
-source = { git = "https://github.com/langchain-ai/langchain-aws.git?subdirectory=libs%2Faws&branch=srimanth%2Fagentcore-payments-checkout#8deb9d313638ae0a719be056ca99719bdd8abc42" }
+version = "1.10.2"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "boto3" },
     { name = "langchain-core" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3f/a4/ed07ce4cae43fc0e1e62ebf4606972867567b95b4d014382974422b3efd2/langchain_aws-1.10.2.tar.gz", hash = "sha256:5ab0a53a07371dfcacfa1aefbad1b6cdc580a4aa7ca077d11995a3d9f7b72d60", size = 804195, upload-time = "2026-12-08T00:59:13.163Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c5/78/d8c3001b448b5ad89f334ba9c04df8879ed7f534bb9d1da863f74e5b42bd/langchain_aws-1.10.2-py3-none-any.whl", hash = "sha256:5e6d01acca273391973b28023c79794f711f6aac537b51e759dc4582dd6b99fc", size = 271582, upload-time = "2026-12-08T00:59:12.052Z" },
 ]
 
 [package.optional-dependencies]

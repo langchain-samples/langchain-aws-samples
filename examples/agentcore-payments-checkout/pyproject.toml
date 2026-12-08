@@ -9,8 +9,8 @@ dependencies = [
     # 1.44.15 is the first release with the payment intent APIs.
     "boto3[crt]>=1.44.15,<2.0.0",
     "langchain>=1.3.2,<2.0.0",
-    # TODO(launch): set the minimum to the release that ships AgentCorePaymentsCheckoutMiddleware.
-    "langchain-aws[payments]>=1.10.0,<2.0.0",
+    # 1.10.2 is the first release with AgentCorePaymentsCheckoutMiddleware.
+    "langchain-aws[payments]>=1.10.2,<2.0.0",
     "langchain-core>=1.0.0,<2.0.0",
     "langgraph>=1.2.2,<2.0.0",
     "python-dotenv>=1.0.0,<2.0.0",
@@ -20,9 +20,3 @@ dependencies = [
 
 [tool.uv]
 package = false
-
-# PRE-LAUNCH ONLY: install langchain-aws from the branch of
-# https://github.com/langchain-ai/langchain-aws/pull/1547, which adds the checkout
-# middleware. Remove this block once a langchain-aws release ships it.
-[tool.uv.sources]
-langchain-aws = { git = "https://github.com/langchain-ai/langchain-aws.git", subdirectory = "libs/aws", branch = "srimanth/agentcore-payments-checkout" }
